@@ -13,7 +13,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Schach Brillant">
-
 <style>
 :root{--bg:#302e2b;--bg2:#262421;--bg3:#3c3936;--line:#45423e;--ink:#fff;--mute:#bab9b8;--green:#81b64c;--green-d:#45753c;--light:#ebecd0;--dark:#739552;--hl:rgba(255,255,51,.42);color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -4296,7 +4295,7 @@ function spielFehler(text) {
 // ---- Lektion ----
 const L = { lb: null };
 function startLesson(item) {
-  Object.assign(L, { item, ex: item.l.ex.slice(), i: 0, hearts: 3, mistakes: 0, t0: Date.now(), xp: 0 });
+  Object.assign(L, { item, ex: item.l.ex.filter(e => e.t !== 'quiz'), i: 0, hearts: 3, mistakes: 0, t0: Date.now(), xp: 0 });
   show('lesson'); nextEx();
 }
 function lessonBar() {
@@ -4447,7 +4446,7 @@ function finishLesson() {
   LP.xp += xp;
   const before = streakNow(); if (LP.last !== today()) { LP.streak = LP.last === yesterday() ? LP.streak + 1 : 1; LP.last = today(); }
   saveLP();
-  const secs = Math.round((Date.now() - L.t0) / 1000), acc = Math.round(100 * (L.item.l.ex.length) / (L.item.l.ex.length + L.mistakes));
+  const secs = Math.round((Date.now() - L.t0) / 1000), acc = Math.round(100 * L.ex.length / (L.ex.length + L.mistakes));
   $('#lBody').innerHTML = `<div class="done"><div class="dm">🐴</div><h2>Lektion geschafft!</h2><p class="muted">${esc(L.item.l.name)}</p><div class="dstars">${[1, 2, 3].map(i => `<span style="animation-delay:${i * 250}ms" class="${i <= stars ? 'on' : ''}">★</span>`).join('')}</div>
     <div class="dstats"><div style="--c:#ffc800"><small>XP</small><b>+${xp}</b></div><div style="--c:#58cc02"><small>Genauigkeit</small><b>${acc}%</b></div><div style="--c:#1cb0f6"><small>Zeit</small><b>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</b></div></div>
     ${LP.streak > before ? `<div class="dstreak">🔥 ${LP.streak} ${LP.streak === 1 ? 'Tag' : 'Tage'} in Folge!</div>` : ''}</div>`;
